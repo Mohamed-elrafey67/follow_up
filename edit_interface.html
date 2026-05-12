@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="UTF-8" />
+<title>تعديل البيانات</title>
+<style>
+  /* --- التنسيقات العامة والجمالية --- */
+  header {
+    background-color: #005792; color: white; padding: 16px 24px;
+    font-family: "Segoe UI", Tahoma, sans-serif; text-align: center;
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+  }
+  header h1 { margin: 0; font-weight: 700; font-size: 22px; }
+  header h2 { margin: 4px 0 0; font-weight: 400; font-size: 16px; opacity: 0.8; }
+
+  footer {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background-color: #004066; color: white; height: 28px;
+    overflow: hidden; box-shadow: 0 -2px 6px rgba(0,0,0,0.2);
+  }
+  .marquee {
+    white-space: nowrap; display: inline-block; padding-left: 100%;
+    animation: marquee 15s linear infinite; font-size: 14px; line-height: 28px;
+  }
+  @keyframes marquee {
+    from { transform: translateX(100%); }
+    to { transform: translateX(-100%); }
+  }
+
+  body {
+    font-family: "Segoe UI", Tahoma, sans-serif; background-color: #f5f7fa;
+    margin: 0; padding: 120px 20px 48px; display: flex; justify-content: center;
+  }
+  .card {
+    background: #fff; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    max-width: 720px; width: 100%; padding: 24px 32px; box-sizing: border-box;
+  }
+  .card-header {
+    font-size: 24px; font-weight: 700; margin-bottom: 24px;
+    text-align: center; color: #0d47a1; border-bottom: 2px solid #0d47a1; padding-bottom: 8px;
+  }
+  .columns { display: flex; gap: 40px; flex-wrap: wrap; }
+  .column { flex: 1; display: flex; flex-direction: column; gap: 18px; }
+  label { font-weight: 600; font-size: 14px; margin-bottom: 6px; }
+  input[type="text"], input[type="date"], select {
+    width: 100%; padding: 8px 10px; font-size: 14px;
+    border: 1.5px solid #ccc; border-radius: 6px; box-sizing: border-box;
+  }
+  input[readonly] { background-color: #e9ecef; color: #6c757d; cursor: not-allowed; }
+  .buttons-row { display: flex; justify-content: space-between; margin-top: 30px; flex-wrap: wrap; gap: 10px; }
+  button {
+    padding: 12px 24px; font-size: 16px; border: none; border-radius: 8px;
+    cursor: pointer; font-weight: 700; min-width: 140px;
+  }
+  .save-btn { background-color: #0d47a1; color: #fff; }
+  .exit-btn { background-color: #dc3545; color: #fff; }
+  #map { margin-top: 30px; height: 170px; width: 100%; border-radius: 12px; }
+</style>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+</head>
+
+<body>
+<header>
+  <h1>الإدارة المركزية للتخطيط والمتابعة</h1>
+  <h2>مصلحة الري</h2>
+</header>
+
+<div class="card">
+<div class="card-header" style="display:flex; justify-content: space-between; align-items:center;">
+  <span id="deptTitle">تعديل بيانات</span>
+  <button class="save-btn" onclick="downloadReport()" style="font-size:14px; padding:6px 12px; min-width:auto;">
+    📄 التقارير
+  </button>
+</div>
+
+  <form id="editForm" onsubmit="event.preventDefault(); saveChanges();">
+    <div class="operation-select">
+      <label for="operationSelect">اختر العملية التفصيلية:</label>
+      <select id="operationSelect" required>
+        <option value="">-- اختر --</option>
+      </select>
+    </div>
+
+    <div class="columns">
+      <div class="column">
+        <div>
+          <label for="spentUntil" id="lbl_spentUntil">ما تم صرفه من بدء العمل حتي ...:</label>
+          <input type="text" id="spentUntil" />
+        </div>
+        <div>
+          <label for="expectedSpent" id="lbl_expectedSpent">المتوقع صرفه للعام المالى ...:</label>
+          <input type="text" id="expectedSpent" />
+        </div>
+        <div>
+          <label for="currentContractValue">القيمة التعاقدية الحالية:</label>
+          <input type="text" id="currentContractValue" readonly />
+        </div>
+        <div>
+          <label for="modifiedChangeDate">تاريخ النهو المعدل:</label>
+          <input type="date" id="modifiedChangeDate" />
+        </div>
+      </div>
+
+      <div class="column">
+        <div>
+          <label for="executedUntil" id="lbl_executedUntil">ما تم تنفيذه من بدء العمل حتي ...:</label>
+          <input type="text" id="executedUntil" />
+        </div>
+        <div>
+          <label for="spentFromJuly" id="lbl_spentFromJuly">المنصرف من .../7/1 حتي تاريخه:</label>
+          <input type="text" id="spentFromJuly" />
+        </div>
+        <div>
+          <label for="executedFromJuly" id="lbl_executedFromJuly">المنفذ من .../7/1 حتي تاريخه:</label>
+          <input type="text" id="executedFromJuly" />
+        </div>
+        <div>
+          <label for="modifiedContractValue">القيمة التعاقدية المعدلة:</label>
+          <input type="text" id="modifiedContractValue" />
+        </div>
+        <div>
+          <label for="scheduledEndDate">تاريخ النهو المقرر:</label>
+          <input type="date" id="scheduledEndDate" readonly />
+        </div>
+      </div>
+    </div>
+
+    <div class="buttons-row">
+      <button type="submit" class="save-btn">حفظ التعديلات</button>
+      <button type="button" class="exit-btn" onclick="exitPage()">خروج</button>
+    </div>
+  </form>
+  <div id="map"></div>
+</div>
+
+<footer>
+  <div class="marquee">تعديل بيانات العمليات التفصيلية - مصلحة الري</div>
+</footer>
+
+<script>
+  let map, marker;
+  function initMap() {
+    if (map) return;
+    map = L.map('map').setView([26.8206, 30.8025], 6);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+  }
+  function updateMap(lat, lng) {
+    initMap();
+    if (isNaN(lat) || isNaN(lng)) return;
+    if (marker) map.removeLayer(marker);
+    marker = L.marker([lat, lng]).addTo(map);
+    map.setView([lat, lng], 12);
+  }
+
+  const department = <?!= JSON.stringify(department || "") ?>;
+  let originalData = {};
+  let currentRowIndex = null;
+
+  // ✅ أسماء الأعمدة تُملأ ديناميكياً من الـ backend عند تحميل البيانات
+  // (fiscalYear يُرسَل ضمن استجابة getOperationData)
+  let COLS = {
+    SPENT_UNTIL:  "",
+    EXEC_UNTIL:   "",
+    EXPECTED:     "",
+    SPENT_FROM:   "",
+    EXEC_FROM:    "",
+    CUR_CONTRACT: "القيمة التعاقدية الحالية",
+    MOD_CONTRACT: "القيمة التعاقدية المعدلة",
+    END_SCHEDULED:"تاريخ النهو المقرر",
+    END_MODIFIED: "تاريخ النهو المعدل"
+  };
+
+  /**
+   * ✅ تحديث أسماء الأعمدة والتسميات ديناميكياً
+   * يُستدعى فور وصول البيانات من الـ backend
+   */
+  function applyFiscalYear(fiscalYear) {
+    if (!fiscalYear) return;
+    // fiscalYear مثال: "2025/2026"
+    const parts     = fiscalYear.split("/");
+    const startYear = parts[0]; // "2025"
+    const endYear   = parts[1]; // "2026"
+
+    COLS.SPENT_UNTIL = `ما تم صرفه من بدء العمل حتي ${startYear}/6/30`;
+    COLS.EXEC_UNTIL  = `ما تم تنفيذه من بدء العمل حتي ${startYear}/6/30`;
+    COLS.EXPECTED    = `المتوقع صرفه للعام المالى ${endYear}/${startYear}`;
+    COLS.SPENT_FROM  = `المنصرف من ${startYear}/7/1 حتي تاريخه`;
+    COLS.EXEC_FROM   = `المنفذ من ${startYear}/7/1 حتي تاريخه`;
+
+    // ✅ تحديث تسميات الحقول في الواجهة لتعكس السنة الفعلية
+    document.getElementById("lbl_spentUntil").textContent    = COLS.SPENT_UNTIL + ":";
+    document.getElementById("lbl_executedUntil").textContent = COLS.EXEC_UNTIL  + ":";
+    document.getElementById("lbl_expectedSpent").textContent = COLS.EXPECTED    + ":";
+    document.getElementById("lbl_spentFromJuly").textContent = COLS.SPENT_FROM  + ":";
+    document.getElementById("lbl_executedFromJuly").textContent = COLS.EXEC_FROM + ":";
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    document.getElementById("deptTitle").textContent = "تعديل بيانات: " + department;
+    initMap();
+    if (department) {
+      google.script.run.withSuccessHandler(ops => {
+        const sel = document.getElementById("operationSelect");
+        ops.forEach(op => { sel.add(new Option(op, op)); });
+      }).getOperations(department);
+    }
+
+    document.getElementById("operationSelect").addEventListener("change", function() {
+      if (!this.value) return;
+      google.script.run.withSuccessHandler(fillForm).getOperationData(department, this.value);
+    });
+  });
+
+  function fillForm(data) {
+    currentRowIndex = data.rowIndex;
+    if (data.lat) updateMap(data.lat, data.lng);
+
+    // ✅ تطبيق السنة المالية الديناميكية فور وصول البيانات
+    if (data.fiscalYear) applyFiscalYear(data.fiscalYear);
+
+    // ربط البيانات بالواجهة
+    document.getElementById("spentUntil").value = data["صرف"] || "";
+    document.getElementById("executedUntil").value = data["تنفيذ"] || "";
+    document.getElementById("expectedSpent").value = data["متوقع"] || "";
+    document.getElementById("spentFromJuly").value = data["صرف_حالي"] || "";
+    document.getElementById("executedFromJuly").value = data["تنفيذ_حالي"] || "";
+    document.getElementById("currentContractValue").value = data["قيمة_تعاقدية"] || "";
+    document.getElementById("modifiedContractValue").value = data["تعاقد_معدل"] || "";
+    document.getElementById("modifiedChangeDate").value = data["نهو_معدل"] || "";
+    document.getElementById("scheduledEndDate").value = data["نهو_مقرر"] || "";
+
+    // حفظ نسخة أصلية للمقارنة عند الحفظ
+    originalData = {...data}; 
+  }
+
+  function saveChanges() {
+  if (currentRowIndex === null) {
+    alert("يرجى اختيار عملية أولاً");
+    return;
+  }
+
+  const changed = {};
+
+  function normalize(val) {
+    return (val || "").toString().trim();
+  }
+
+  function checkAndAdd(colName, inputId, originalKey) {
+    const newVal = normalize(document.getElementById(inputId).value);
+    const oldVal = normalize(originalData[originalKey]);
+
+    if (newVal !== oldVal) {
+      changed[colName] = newVal;
+    }
+  }
+
+  // ===== المقارنات =====
+  checkAndAdd(COLS.SPENT_UNTIL, "spentUntil", "صرف");
+  checkAndAdd(COLS.EXEC_UNTIL, "executedUntil", "تنفيذ");
+  checkAndAdd(COLS.EXPECTED, "expectedSpent", "متوقع");
+  checkAndAdd(COLS.SPENT_FROM, "spentFromJuly", "صرف_حالي");
+  checkAndAdd(COLS.EXEC_FROM, "executedFromJuly", "تنفيذ_حالي");
+  checkAndAdd(COLS.MOD_CONTRACT, "modifiedContractValue", "تعاقد_معدل");
+  checkAndAdd(COLS.END_MODIFIED, "modifiedChangeDate", "نهو_معدل");
+
+  if (Object.keys(changed).length === 0) {
+    alert("لا توجد تغييرات للحفظ");
+    return;
+  }
+
+  google.script.run
+    .withSuccessHandler(() => {
+      alert("تم حفظ التعديلات بنجاح");
+      originalData = { ...originalData, ...changed };
+    })
+    .withFailureHandler(err => {
+      alert("حدث خطأ أثناء الحفظ: " + err.message);
+    })
+    .updateOperation(currentRowIndex, changed);
+}
+  // ==========================================
+  // دالة إنشاء التقارير (مع حل مشكلة التاريخ في إكسيل)
+  // ==========================================
+  // ==========================================
+// دالة إنشاء التقارير
+// ==========================================
+function downloadReport() {
+    const reportWin = window.open('', '_blank');
+    reportWin.document.write('<p>جارٍ تجهيز التقرير...</p>');
+
+    google.script.run.withSuccessHandler(function(data) {
+        const indicesToIgnore = new Set([
+            data.headers.indexOf("الادارة"),
+            data.headers.indexOf("الجهة"),
+            data.headers.indexOf("مسلسل"),
+            data.headers.indexOf("Latitude"),
+            data.headers.indexOf("Longitude")
+        ]);
+        const monthsNames = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+        const currentReportMonth = monthsNames[new Date().getMonth()] + " " + new Date().getFullYear();
+        let html = '<!DOCTYPE html><html dir="rtl"><head><meta charset="UTF-8"><style>';
+        html += 'body { font-family: "Segoe UI", sans-serif; padding:20px; }';
+        html += 'table { width:100%; border-collapse: collapse; border: 1px solid #000; }';
+        html += 'th, td { border:1px solid #000; padding:8px; text-align:right; font-size:10px; }';
+        html += 'th { background-color:#0d47a1; color:white; }';
+        html += ".excel-text { mso-number-format:'\\@'; }"; 
+        html += '.page-header { display: flex; justify-content: space-between; margin-bottom: 20px; }';
+        html += '.signature-section { margin-top: 30px; text-align: left; padding-left: 50px; font-weight: bold; font-size: 14px; }';
+        html += '@media print { .no-print { display:none; } }';
+        html += '</style></head><body>';
+
+        // رأس التقرير
+        html += '<div class="page-header" style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 30px; font-weight: bold; border-bottom: 2px solid #000; padding-bottom: 10px;">';
+        html += '  <div style="text-align: right; line-height: 1.5;">وزارة الموارد المائية والري<br>مصلحة الري<br>الإدارة المركزية للتخطيط والمتابعة<br>إدارة: ' + department + '</div>';
+        html += '  <div style="text-align: center; flex-grow: 1; padding-top: 10px;"><h2 style="margin: 0; font-size: 18px;">تقرير متابعة مشروعات الخطة الاستثمارية</h2><h3 style="margin: 5px 0 0 0; font-size: 16px;">لشهر ' + currentReportMonth + '</h3></div>';
+        html += '  <div style="text-align: left; line-height: 1.5;">طبع في: ' + new Date().toLocaleDateString('ar-EG') + '</div>';
+        html += '</div>';
+
+        html += '<table><thead><tr>';
+        data.headers.forEach((h, i) => {
+            if (!indicesToIgnore.has(i)) html += '<th>' + h + '</th>';
+        });
+        html += '</tr></thead><tbody>';
+
+        data.rows.filter(r => String(r[data.headers.indexOf("الادارة")]).trim() === department.trim()).forEach(row => {
+            html += '<tr>';
+            row.forEach((cell, j) => {
+                if (indicesToIgnore.has(j)) return;
+                let val = cell;
+                const headerName = data.headers[j];
+                if (val instanceof Date || headerName.includes("تاريخ") || headerName.includes("نهو") || headerName.includes("بدء")) {
+                    if (val) {
+                        const d = new Date(val);
+                        if (!isNaN(d.getTime())) {
+                            val = d.getFullYear() + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + String(d.getDate()).padStart(2, '0');
+                        }
+                    }
+                }
+                let cellClass = (!isNaN(String(cell).replace(/,/g,'')) && String(cell).length > 5) ? ' class="excel-text"' : '';
+                html += '<td' + cellClass + '>' + (val || "") + '</td>';
+            });
+            html += '</tr>';
+        });
+
+        html += '</tbody></table>';
+        html += '<div class="signature-section"><p>يعتمــــد،،</p><p style="margin-top: 10px;">المدير العام</p></div>';
+        html += '<div class="no-print" style="margin-top:20px;"><button onclick="exportToExcel()" style="padding:10px; background:green; color:white; border-radius:5px; cursor:pointer;">تصدير إكسل</button> <button onclick="window.print()" style="padding:10px; background:blue; color:white; border-radius:5px; cursor:pointer;">طباعة</button></div>';
+        html += '<script>function exportToExcel() { var htmlData = document.querySelector("table").outerHTML; var blob = new Blob(["\\ufeff", htmlData], { type: "application/vnd.ms-excel" }); var url = URL.createObjectURL(blob); var a = document.createElement("a"); a.href = url; a.download = "تقرير_' + department + '.xls"; a.click(); }<\/script></body></html>';
+
+        reportWin.document.open();
+        reportWin.document.write(html);
+        reportWin.document.close();
+
+    }).getDepartmentData(department); 
+} // إغلاق دالة downloadReport بشكل صحيح
+
+// دالة الخروج يجب أن تكون مستقلة
+function exitPage() {
+    window.location.href = google.script.host.origin + "?page=login";
+}
+</script>
+</body>
+</html>

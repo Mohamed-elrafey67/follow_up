@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>لوحة المستوى القيادي – المتابعة المركزية</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Cairo', sans-serif; margin:0; padding:0; background: linear-gradient(135deg,#e0f0ff,#f0f8ff); display:flex; flex-direction:column; min-height:100vh; justify-content:flex-start; overflow-x:hidden;}
+    .header-card { background-color:#005792; color:white; padding:25px 10px; text-align:center; box-shadow:0 6px 15px rgba(0,0,0,0.3); border-bottom-left-radius:15px; border-bottom-right-radius:15px; }
+    .header-card h1 { margin:0; font-size:24px; }
+    .header-card h2 { margin:0; font-size:18px; color:#d4eaf7; }
+    .welcome-card { width:auto; max-width:500px; margin:15px auto; padding:15px 20px; border-radius:16px; background:linear-gradient(135deg,#cfe8ff,#eaf6ff); text-align:center; box-shadow: inset 2px 2px 5px rgba(0,0,0,0.2), inset -2px -2px 6px rgba(255,255,255,0.7), 4px 4px 12px rgba(0,0,0,0.2); }
+    .welcome-card h3 { font-size:18px; color:#005792; margin:0 0 5px 0; }
+    .welcome-card p { font-size:14px; color:#222; margin:0; }
+    .kpi-grid { display:flex; flex-wrap:wrap; justify-content:center; gap:15px; padding:10px 0; }
+    .kpi-grid .card { width:180px; padding:15px 12px; border-radius:16px; background:repeating-linear-gradient(90deg, #cfcfcf 0px, #e4e4e4 2px, #cfcfcf 4px); background-size:6px 100%; box-shadow: inset 2px 2px 5px rgba(0,0,0,0.4), inset -2px -2px 6px rgba(255,255,255,0.7), 6px 6px 14px rgba(0,0,0,0.3); text-align:center;}
+    .kpi-grid .card h3 { font-size:16px; margin-bottom:10px; color:#222; }
+    .kpi-grid .card .value { font-size:20px; font-weight:bold; color:#005792; }
+    .table-wrapper { overflow-x:auto; padding:0 10px 20px 10px; }
+    table { width:100%; border-collapse:collapse; min-width:1200px; background-color:rgba(255,255,255,0.9); border-radius:10px; overflow:hidden; }
+    thead th { background:#d4eaf7; padding:8px; border-bottom:2px solid #ccc; font-weight:bold; text-align:center; }
+    tbody td { padding:6px; border-bottom:1px solid #ccc; text-align:center; }
+    tbody tr:hover { background:#f0f8ff; }
+    .footer { background-color:#004066; color:white; padding:12px 0; text-align:center; font-size:14px; overflow:hidden; }
+    .marquee { display:inline-block; animation:marquee 15s linear infinite; }
+    @keyframes marquee { from { transform:translateX(100%);} to { transform:translateX(-100%); } }
+    /* ===== Filters Card – Leadership Dashboard ===== */
+.filters-card {
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 18px 20px 20px;
+  margin: 10px auto 20px;
+  max-width: 95%;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+}
+
+.filters-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #1f2937;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.filters-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr); /* صف واحد */
+  gap: 14px;
+}
+
+@media (max-width: 1100px) {
+  .filters-grid {
+    grid-template-columns: repeat(2, 1fr); /* صفين */
+  }
+}
+
+@media (max-width: 600px) {
+  .filters-grid {
+    grid-template-columns: 1fr; /* موبايل */
+  }
+}
+
+.filter-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.filter-item.full {
+  grid-column: 1 / -1;
+}
+
+.filter-item label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #374151;
+  margin-bottom: 6px;
+}
+
+.filter-item select,
+.filter-item input {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid #d1d5db;
+  font-size: 13px;
+  outline: none;
+  transition: all 0.2s ease;
+  background: #fff;
+}
+
+.filter-item select:focus,
+.filter-item input:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+.filter-item input::placeholder {
+  color: #9ca3af;
+}
+.filters-card {
+  max-width: 1300px;
+  margin: 10px auto 15px;
+  padding: 15px 20px;
+  border-radius: 18px;
+  background: linear-gradient(135deg,#cfe8ff,#eaf6ff);
+  box-shadow:
+    inset 2px 2px 6px rgba(0,0,0,0.15),
+    inset -2px -2px 6px rgba(255,255,255,0.7),
+    4px 4px 14px rgba(0,0,0,0.25);
+}
+
+.filters-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+@media (max-width: 1100px) {
+  .filters-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+.filter-item label {
+  font-size: 13px;
+  color: #004066;
+  margin-bottom: 4px;
+  display: block;
+}
+
+.filter-item select,
+.filter-item input {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid #aaa;
+  font-family: 'Cairo', sans-serif;
+}
+
+.filters-actions {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  margin-top: 15px;
+}
+
+.filters-actions button {
+  padding: 8px 16px;
+  border-radius: 12px;
+  border: none;
+  background: #005792;
+  color: white;
+  font-family: 'Cairo', sans-serif;
+  font-size: 14px;
+  cursor: pointer;
+  box-shadow: 3px 3px 8px rgba(0,0,0,0.25);
+}
+
+.filters-actions button.exit {
+  background: #8b0000;
+}
+.table-wrapper {
+  max-height: 55vh;
+  overflow: auto;
+}
+
+</style>
+</head>
+<body>
+
+<div class="header-card">
+  <h1>لوحة المستوى القيادي – المتابعة المركزية</h1>
+  <h2>عرض شامل لجميع عمليات الخطة الاستثمارية (قراءة فقط)</h2>
+</div>
+
+<div class="welcome-card">
+  <h3>مرحبًا، <span id="leaderName">…</span>!</h3>
+  <p>تستعرض هنا لوحة متابعة عمليات الخطة الاستثمارية'</p>
+</div>
+
+<div class="kpi-grid">
+  <div class="card"><h3>إجمالي العمليات</h3><div class="value" id="kpiTotal">—</div></div>
+  <div class="card"><h3>إجمالي القيمة التعاقدية</h3><div class="value" id="kpiValue">—</div></div>
+  <div class="card"><h3>عدد الجهات</h3><div class="value" id="kpiEntities">—</div></div>
+  <div class="card"><h3 id="lblExecutedOld">المنفذ حتى .../6/30</h3><div class="value" id="kpiExecutedOld">—</div></div>
+  <div class="card"><h3 id="lblSpent">إجمالي المنصرف (.../7/1)</h3><div class="value" id="kpiSpent">—</div></div>
+  <div class="card"><h3 id="lblExecuted">إجمالي المنفذ (.../7/1)</h3><div class="value" id="kpiExecuted">—</div></div>
+</div>
+<div class="filters-card">
+  <div class="filters-grid">
+    <div class="filter-item">
+      <label>الجهة</label>
+      <select id="filterEntity">
+        <option value="">كل الجهات</option>
+      </select>
+    </div>
+
+    <div class="filter-item">
+      <label>الإدارة</label>
+      <select id="filterDept">
+        <option value="">كل الإدارات</option>
+      </select>
+    </div>
+
+    <div class="filter-item">
+      <label>المحافظة</label>
+      <select id="filterGov">
+        <option value="">كل المحافظات</option>
+      </select>
+    </div>
+
+    <div class="filter-item">
+      <label>بحث نصي</label>
+      <input type="text" id="filterText" placeholder="اسم العملية / المشروع">
+    </div>
+  </div>
+
+  <div class="filters-actions">
+    <button onclick="printFullReport()">🖨️ طباعة التقرير</button>
+    <button onclick="exportFullExcel()">📊 تصدير إلى Excel</button>
+    <button class="exit" onclick="logout()">🚪 خروج</button>
+  </div>
+</div>
+
+
+<div class="table-wrapper">
+  <table id="leaderTable">
+    <thead>
+      <tr>
+        <th>الجهة</th><th>الإدارة</th><th>اسم المشروع</th><th>العملية الفرعية</th>
+        <th>مسلسل</th><th>اسم العملية التفصيلية</th><th>المحافظة</th>
+        <th>الشركة المنفذة</th><th>تاريخ البدء</th><th>تاريخ الانتهاء</th>
+        <th>القيمة التعاقدية الحالية</th><th>القيمة التعاقدية المعدلة</th>
+        <th id="thSpent">المنصرف (.../7/1)</th><th id="thExecuted">المنفذ (.../7/1)</th><th>المعتمد</th><th>الملاحظات</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</div>
+
+<div class="footer">
+  <span class="marquee">تصميم وتنفيذ م/ محمد الرافعي المكباتي</span>
+</div>
+
+<script>
+  // البريد الممرّر من doGet كـTemplate
+    const email = "<?= email ?>";
+    let ORIGINAL_ROWS = [];
+
+  document.addEventListener("DOMContentLoaded", function () {
+    google.script.run
+      .withSuccessHandler(renderLeaderDashboard)
+      .withFailureHandler(function(err){
+        console.error(err);
+        alert("فشل تحميل بيانات لوحة القيادة");
+      })
+      .getLeaderDashboardData(email);
+  });
+
+  function renderLeaderDashboard(data) {
+    console.log("البيانات المستلمة من السيرفر:", data); // مهم جداً للفحص في F12
+
+    if (!data || !data.kpi) {
+        console.error("البيانات المستلمة غير مكتملة");
+        alert("تنبيه: تعذر جلب المؤشرات المالية، يرجى التأكد من أسماء الأعمدة في الشيت.");
+        return;
+    }
+
+    // 1. عرض الاسم (مع استخدام الـ Optional Chaining لضمان الأمان)
+    document.getElementById("leaderName").innerText = data.profile?.name || "غير معروف";
+    ORIGINAL_ROWS = data.rows.slice(); // نسخة أصلية للفلترة
+    populateFilters(ORIGINAL_ROWS);
+    applyFilters();
+
+    // 2. تحديث الـ KPIs مع قيم افتراضية (Fallback values)
+    const kpi = data.kpi;
+    document.getElementById("kpiTotal").innerText = kpi.total || 0;
+    document.getElementById("kpiValue").innerText = Number(kpi.totalValue || 0).toLocaleString('en-US');
+    document.getElementById("kpiEntities").innerText = kpi.entities || 0;
+    document.getElementById("kpiExecutedOld").innerText = Number(kpi.executedOld || 0).toLocaleString('en-US');
+    document.getElementById("kpiSpent").innerText = Number(kpi.spent || 0).toLocaleString('en-US');
+    document.getElementById("kpiExecuted").innerText = Number(kpi.executed || 0).toLocaleString('en-US');
+
+    // ✅ تحديث عناوين KPI والجدول ديناميكياً من السنة المالية المُرسلة
+    if (data.fiscalYear) {
+      const fy    = data.fiscalYear;          // "2025/2026"
+      const start = fy.split("/")[0];         // "2025"
+      const end   = fy.split("/")[1];         // "2026"
+      document.getElementById("lblExecutedOld").textContent = `المنفذ حتى ${start}/6/30`;
+      document.getElementById("lblSpent").textContent       = `إجمالي المنصرف (${start}/7/1)`;
+      document.getElementById("lblExecuted").textContent    = `إجمالي المنفذ (${start}/7/1)`;
+      document.getElementById("thSpent").textContent        = `المنصرف (${start}/7/1)`;
+      document.getElementById("thExecuted").textContent     = `المنفذ (${start}/7/1)`;
+    }
+
+    // 3. بناء الجدول
+    const tbody = document.querySelector("#leaderTable tbody");
+    tbody.innerHTML = "";
+
+    if (data.rows && data.rows.length > 0) {
+        data.rows.forEach(row => {
+            const tr = document.createElement("tr");
+            row.forEach(cell => {
+                const td = document.createElement("td");
+                // التأكد من تحويل القيم إلى نص والتعامل مع التواريخ
+                td.innerText = (cell !== null && cell !== undefined) ? cell : "";
+                tr.appendChild(td);
+            });
+            tbody.appendChild(tr);
+        });
+    } else {
+        tbody.innerHTML = "<tr><td colspan='16'>لا توجد بيانات متاحة حالياً</td></tr>";
+    }
+}
+function populateFilters(rows) {
+  const entitySet = new Set();
+  const deptSet   = new Set();
+  const govSet    = new Set();
+
+  rows.forEach(r => {
+    if (r[0]) entitySet.add(r[0]); // الجهة
+    if (r[1]) deptSet.add(r[1]);   // الإدارة
+    if (r[6]) govSet.add(r[6]);    // المحافظة
+  });
+
+  fillSelect("filterEntity", entitySet);
+  fillSelect("filterDept", deptSet);
+  fillSelect("filterGov", govSet);
+}
+
+function fillSelect(id, values) {
+  const select = document.getElementById(id);
+  values.forEach(v => {
+    const opt = document.createElement("option");
+    opt.value = v;
+    opt.textContent = v;
+    select.appendChild(opt);
+  });
+}
+
+function applyFilters() {
+  const entity = document.getElementById("filterEntity").value;
+  const dept   = document.getElementById("filterDept").value;
+  const gov    = document.getElementById("filterGov").value;
+  const text   = document.getElementById("filterText").value.toLowerCase();
+
+  const filtered = ORIGINAL_ROWS.filter(r => {
+    return (
+      (!entity || r[0] === entity) &&
+      (!dept   || r[1] === dept) &&
+      (!gov    || r[6] === gov) &&
+      (!text   || r.join(" ").toLowerCase().includes(text))
+    );
+  });
+
+  // 🔹 تحديث الجدول
+  renderTable(filtered);
+
+  // 🔹 تحديث المؤشرات
+  updateKPI(calculateKPI(filtered));
+
+  // 🔹 إعادة بناء الفلاتر بناءً على النتائج الحالية
+  rebuildFilters(filtered, { entity, dept, gov });
+}
+function rebuildFilters(rows, selected) {
+  const entitySet = new Set();
+  const deptSet   = new Set();
+  const govSet    = new Set();
+
+  rows.forEach(r => {
+    if (r[0]) entitySet.add(r[0]);
+    if (r[1]) deptSet.add(r[1]);
+    if (r[6]) govSet.add(r[6]);
+  });
+
+  refillSelect("filterEntity", entitySet, selected.entity);
+  refillSelect("filterDept", deptSet, selected.dept);
+  refillSelect("filterGov", govSet, selected.gov);
+}
+function refillSelect(id, values, selectedValue) {
+  const select = document.getElementById(id);
+  const firstOption = select.options[0].cloneNode(true);
+
+  select.innerHTML = "";
+  select.appendChild(firstOption);
+
+  values.forEach(v => {
+    const opt = document.createElement("option");
+    opt.value = v;
+    opt.textContent = v;
+    if (v === selectedValue) opt.selected = true;
+    select.appendChild(opt);
+  });
+}
+
+
+function renderTable(rows) {
+  const tbody = document.querySelector("#leaderTable tbody");
+  tbody.innerHTML = "";
+
+  if (!rows.length) {
+    tbody.innerHTML = "<tr><td colspan='16'>لا توجد نتائج مطابقة</td></tr>";
+    return;
+  }
+
+  rows.forEach(row => {
+    const tr = document.createElement("tr");
+    row.forEach(cell => {
+      const td = document.createElement("td");
+      td.innerText = cell ?? "";
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+}
+
+function calculateKPI(rows) {
+  let total = rows.length;
+  let totalValue = 0;
+  let spent = 0;
+  let executed = 0;
+  let executedOld = 0;   // ⭐ KPI الجديد
+  let entities = new Set();
+
+  const cleanNumber = (v) =>
+    Number(String(v).replace(/,/g, "").replace(/[^\d.-]/g, "")) || 0;
+
+  rows.forEach(r => {
+    entities.add(r[0]);        // الجهة
+    totalValue  += cleanNumber(r[10]); // القيمة التعاقدية الحالية
+    spent       += cleanNumber(r[12]); // المنصرف بعد 1/7/2025
+    executed    += cleanNumber(r[13]); // المنفذ بعد 1/7/2025
+
+    // ⭐ ما تم تنفيذه حتى 30/6/2025 (من الجدول الأصلي)
+    executedOld += cleanNumber(r[14]); // انتبه للـ index
+  });
+
+  return {
+    total,
+    totalValue,
+    entities: entities.size,
+    spent,
+    executed,
+    executedOld
+  };
+}
+
+
+
+
+
+function animateNumber(el, start, end, duration = 700) {
+  const startTime = performance.now();
+  const isInt = Number.isInteger(end);
+
+  function update(now) {
+    const progress = Math.min((now - startTime) / duration, 1);
+    const value = start + (end - start) * progress;
+    el.innerText = isInt
+      ? Math.round(value).toLocaleString('en-US')
+      : value.toLocaleString('en-US');
+
+    if (progress < 1) requestAnimationFrame(update);
+  }
+
+  requestAnimationFrame(update);
+}
+
+function updateKPI(kpi) {
+
+  animateNumber(
+    document.getElementById("kpiTotal"),
+    0,
+    kpi.total
+  );
+
+  animateNumber(
+    document.getElementById("kpiValue"),
+    0,
+    kpi.totalValue
+  );
+
+  animateNumber(
+    document.getElementById("kpiEntities"),
+    0,
+    kpi.entities
+  );
+
+  // 🔵 المنفذ حتى 30/6/2025 (بديل قيد التنفيذ)
+  animateNumber(
+    document.getElementById("kpiExecutedOld"),
+    0,
+    kpi.executedOld
+  );
+
+  animateNumber(
+    document.getElementById("kpiSpent"),
+    0,
+    kpi.spent
+  );
+
+  animateNumber(
+    document.getElementById("kpiExecuted"),
+    0,
+    kpi.executed
+  );
+}
+
+["filterEntity","filterDept","filterGov","filterText"].forEach(id => {
+  document.getElementById(id).addEventListener("change", applyFilters);
+  document.getElementById(id).addEventListener("keyup", applyFilters);
+});
+
+</script>
+
+</body>
+</html>

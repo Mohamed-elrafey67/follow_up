@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <title>لوحة التحكم - الأدمن</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ══ النمط العام المشترك مع كل واجهات المشروع ══ */
+    body {
+      font-family: 'Cairo', sans-serif;
+      margin: 0; padding: 0;
+      background: linear-gradient(135deg, #e0f0ff, #f0f8ff);
+      display: flex; flex-direction: column;
+      min-height: 100vh; justify-content: space-between;
+      overflow-x: hidden;
+    }
+    body::before {
+      content: '';
+      position: fixed; top: -50%; left: -50%;
+      width: 200%; height: 200%;
+      background: radial-gradient(circle, rgba(0,123,255,0.2) 0%, transparent 70%);
+      animation: bgMove 30s linear infinite; z-index: 0;
+    }
+    @keyframes bgMove {
+      0%   { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .header-card {
+      position: relative; z-index: 1;
+      background-color: #005792;
+      color: white; padding: 25px 10px; text-align: center;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.3);
+      border-bottom-left-radius: 15px;
+      border-bottom-right-radius: 15px;
+    }
+    .header-card h1 { margin: 0; font-size: 24px; }
+    .header-card h2 { margin: 0; font-size: 18px; color: #d4eaf7; }
+    .fy-pill {
+      display: inline-block; margin-top: 10px;
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 20px; padding: 4px 18px;
+      font-size: 14px; color: #eaf6ff;
+    }
+    .fy-pill span { font-weight: 700; color: #fff; }
+    .content { position: relative; z-index: 1; padding: 20px 16px; flex: 1; }
+    .stats-grid {
+      display: flex; flex-wrap: wrap;
+      justify-content: center; gap: 16px; margin-bottom: 22px;
+    }
+    .card {
+      width: 200px; padding: 20px 16px; border-radius: 16px;
+      background: repeating-linear-gradient(90deg, #cfcfcf 0px, #e4e4e4 2px, #cfcfcf 4px);
+      background-size: 6px 100%;
+      box-shadow:
+        inset 2px 2px 5px rgba(0,0,0,0.4),
+        inset -2px -2px 6px rgba(255,255,255,0.7),
+        6px 6px 14px rgba(0,0,0,0.3);
+      text-align: center;
+    }
+    .card h3 { font-size: 15px; font-weight: 700; margin-bottom: 10px; color: #222; }
+    .card .value { font-size: 28px; font-weight: 700; color: #005792; }
+    .card .value.danger { color: #c0392b; }
+    .card .sub { font-size: 12px; color: #555; margin-top: 4px; }
+    .section-card {
+      max-width: 680px; margin: 0 auto 20px;
+      padding: 24px 26px; border-radius: 16px;
+      background: repeating-linear-gradient(90deg, #cfcfcf 0px, #e4e4e4 2px, #cfcfcf 4px);
+      background-size: 6px 100%;
+      box-shadow:
+        inset 2px 2px 5px rgba(0,0,0,0.4),
+        inset -2px -2px 6px rgba(255,255,255,0.7),
+        6px 6px 14px rgba(0,0,0,0.3);
+    }
+    .section-card h3 {
+      font-size: 18px; font-weight: 700; color: #003366;
+      margin: 0 0 14px; padding-bottom: 10px;
+      border-bottom: 2px solid rgba(0,87,146,0.25);
+    }
+    .warn-box {
+      background: rgba(255,245,220,0.9);
+      border-right: 4px solid #e67e22; border-radius: 8px;
+      padding: 12px 16px; font-size: 13px; color: #7d4e00;
+      line-height: 1.7; margin-bottom: 16px;
+    }
+    .warn-box strong { color: #5a3600; }
+    .btn-silver {
+      display: inline-block; padding: 12px 26px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 15px; font-weight: 700; color: #222;
+      cursor: pointer; border: 0;
+      background: linear-gradient(180deg, #fefefe, #d9d9d9);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 2px 4px rgba(0,0,0,.3);
+      transition: .15s; border-radius: 8px;
+    }
+    .btn-silver:hover { background: linear-gradient(180deg, #fff, #e0e0e0); }
+    .btn-silver:active {
+      background: linear-gradient(180deg, #d0d0d0, #b8b8b8);
+      box-shadow: inset 2px 2px 6px rgba(0,0,0,.4), inset -2px -2px 6px rgba(255,255,255,.6);
+    }
+    .btn-silver:disabled { opacity: .45; cursor: not-allowed; }
+    .btn-silver.red { background: linear-gradient(180deg, #ffdada, #ff9e9e); color: #7a0000; }
+    .btn-silver.red:hover { background: linear-gradient(180deg, #ffe8e8, #ffb5b5); }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-group label { font-size: 13px; font-weight: 700; color: #003366; }
+    .form-group input, .form-group select {
+      padding: 9px 12px; border: 1px solid #b0c4d8; border-radius: 7px;
+      font-family: 'Cairo', sans-serif; font-size: 14px;
+      background: rgba(255,255,255,0.85); color: #222;
+    }
+    .form-group input:focus, .form-group select:focus { outline: none; border-color: #005792; background: #fff; }
+    .loader-row { display: none; align-items: center; gap: 10px; margin-top: 12px; font-size: 13px; color: #555; }
+    .spinner {
+      width: 18px; height: 18px;
+      border: 2px solid #ccc; border-top-color: #005792;
+      border-radius: 50%; animation: spin .7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    /* ══ المودال ══ */
+    .overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,30,60,0.6);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 1000; opacity: 0; pointer-events: none; transition: opacity .2s;
+    }
+    .overlay.open { opacity: 1; pointer-events: all; }
+    .modal {
+      background: white; border-radius: 16px;
+      width: 90%; max-width: 440px; padding: 30px 28px;
+      position: relative;
+      transform: translateY(24px); transition: transform .25s;
+      box-shadow: 0 16px 48px rgba(0,0,0,0.35); text-align: center;
+    }
+    .overlay.open .modal { transform: translateY(0); }
+    .modal-icon { font-size: 40px; margin-bottom: 14px; }
+    .modal h3 { font-size: 18px; color: #003366; margin: 0 0 10px; }
+    .modal p  { font-size: 13px; color: #555; line-height: 1.7; margin: 0 0 22px; }
+    .modal p strong { color: #222; }
+    .modal-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .modal-close-x {
+      position: absolute; top: 12px; left: 14px;
+      background: #f0f0f0; border: none; border-radius: 6px;
+      width: 28px; height: 28px; cursor: pointer; font-size: 13px; color: #888;
+    }
+    .modal-close-x:hover { background: #ddd; }
+    .pass-box {
+      background: #f4f8fc; border: 1px dashed #aac; border-radius: 8px;
+      padding: 12px 16px; font-family: monospace; font-size: 16px;
+      color: #003366; letter-spacing: 1px; margin: 10px 0 4px;
+    }
+    .pass-note { font-size: 11px; color: #999; margin-bottom: 18px; }
+    /* ══ الفوتر ══ */
+    .footer {
+      position: relative; z-index: 1;
+      background-color: #004066; color: white;
+      padding: 12px 0; text-align: center; font-size: 14px; overflow: hidden;
+    }
+    .marquee { display: inline-block; animation: marquee 18s linear infinite; }
+    .marquee:hover { animation-play-state: paused; }
+    @keyframes marquee {
+      from { transform: translateX(100%); }
+      to   { transform: translateX(-100%); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="header-card">
+  <h1>الإدارة المركزية للتخطيط والمتابعة</h1>
+  <h2>مصلحة الري</h2>
+  <div class="fy-pill">العام المالي النشط: <span id="currentFY">جاري التحميل...</span></div>
+</div>
+
+<div class="content">
+
+  <div class="stats-grid">
+    <div class="card">
+      <h3>المستخدمون</h3>
+      <div class="value" id="usersCount">—</div>
+      <div class="sub">مستخدم نشط</div>
+    </div>
+    <div class="card">
+      <h3>قيد المراجعة</h3>
+      <div class="value danger" id="pendingCount">—</div>
+      <div class="sub">طلب معلق</div>
+    </div>
+    <div class="card">
+      <h3>إجمالي العمليات</h3>
+      <div class="value" id="opsCount">—</div>
+      <div class="sub">عملية مسجّلة</div>
+    </div>
+  </div>
+
+  <div class="section-card">
+    <h3>⚙️ ترحيل العام المالي</h3>
+    <div class="warn-box">
+      هذه العملية <strong>لا يمكن التراجع عنها</strong>. سيتم أرشفة Sheet1 الحالي، ترحيل الأرصدة إلى الأعمدة التراكمية، تصفير أعمدة العام الجديد، وتحديث أسماء الأعمدة ديناميكياً للعام القادم.<br>
+      <strong>نفّذ هذه العملية في مطلع شهر يوليو فقط.</strong>
+    </div>
+    <button class="btn-silver red" onclick="startMigration()">🔁 تنفيذ ترحيل العام المالي</button>
+    <div class="loader-row" id="migLoader">
+      <div class="spinner"></div>
+      <span>جاري الأرشفة والترحيل... يرجى الانتظار</span>
+    </div>
+  </div>
+
+  <div class="section-card">
+    <h3>👤 إضافة مستخدم جديد</h3>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>البريد الإلكتروني *</label>
+        <input type="email" id="newEmail" placeholder="example@domain.com" dir="ltr">
+      </div>
+      <div class="form-group">
+        <label>الجهة *</label>
+        <input type="text" id="newEntity" placeholder="اسم الجهة">
+      </div>
+      <div class="form-group">
+        <label>الإدارة *</label>
+        <input type="text" id="newDept" placeholder="اسم الإدارة">
+      </div>
+      <div class="form-group">
+        <label>الدور</label>
+        <select id="newRole">
+          <option value="">موظف إدارة (افتراضي)</option>
+          <option value="مراجع">مراجع مركزي</option>
+          <option value="قيادي">قيادي</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn-silver" onclick="addUser()">➕ إنشاء المستخدم وتوليد كلمة المرور</button>
+  </div>
+
+</div>
+
+<div class="footer">
+  <span class="marquee">لوحة التحكم المركزية — صلاحية المدير العام — نظام التخطيط والمتابعة</span>
+</div>
+
+<!-- مودال ١ -->
+<div class="overlay" id="modal1">
+  <div class="modal">
+    <button class="modal-close-x" onclick="closeModal('modal1')">✕</button>
+    <div class="modal-icon">⚠️</div>
+    <h3>تأكيد الترحيل — الخطوة ١ من ٢</h3>
+    <p>أنت على وشك إغلاق العام المالي <strong id="m1FY"></strong> وأرشفة Sheet1.<br>هذه العملية لا يمكن التراجع عنها.</p>
+    <div class="modal-btns">
+      <button class="btn-silver" onclick="closeModal('modal1')">إلغاء</button>
+      <button class="btn-silver red" onclick="confirmStep2()">متابعة ←</button>
+    </div>
+  </div>
+</div>
+
+<!-- مودال ٢ -->
+<div class="overlay" id="modal2">
+  <div class="modal">
+    <button class="modal-close-x" onclick="closeModal('modal2')">✕</button>
+    <div class="modal-icon">🚨</div>
+    <h3>تأكيد نهائي — الخطوة ٢ من ٢</h3>
+    <p>سيتم <strong>تصفير أعمدة العام الحالي</strong> ونقل القيم للأعمدة التراكمية وتحديث رؤوس الأعمدة تلقائياً.<br>هل أنت متأكد تماماً؟</p>
+    <div class="modal-btns">
+      <button class="btn-silver" onclick="closeModal('modal2')">إلغاء</button>
+      <button class="btn-silver red" onclick="executeMigration()">✅ نعم، نفّذ الآن</button>
+    </div>
+  </div>
+</div>
+
+<!-- مودال النتيجة -->
+<div class="overlay" id="modalResult">
+  <div class="modal">
+    <button class="modal-close-x" onclick="closeModal('modalResult')">✕</button>
+    <div class="modal-icon" id="resultIcon"></div>
+    <h3 id="resultTitle"></h3>
+    <p id="resultMsg"></p>
+    <div class="modal-btns">
+      <button class="btn-silver" onclick="closeModal('modalResult')">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<!-- مودال المستخدم الجديد -->
+<div class="overlay" id="modalUser">
+  <div class="modal">
+    <button class="modal-close-x" onclick="closeModal('modalUser')">✕</button>
+    <div class="modal-icon">✅</div>
+    <h3>تم إنشاء المستخدم بنجاح</h3>
+    <p>تم إضافة المستخدم وتوليد كلمة مرور تلقائية.</p>
+    <div class="pass-box" id="passDisplay">—</div>
+    <div class="pass-note">كلمة المرور لن تُعرض مجدداً — احتفظ بها الآن</div>
+    <div class="modal-btns">
+      <button class="btn-silver" onclick="copyPass()">📋 نسخ كلمة المرور</button>
+      <button class="btn-silver" onclick="closeModal('modalUser')">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let currentFY = '', lastPassword = '';
+
+  window.onload = function() {
+    google.script.run
+      .withSuccessHandler(function(r) {
+        if (!r.success) return;
+        document.getElementById('usersCount').textContent  = r.stats.users   ?? '—';
+        document.getElementById('pendingCount').textContent = r.stats.pending ?? '—';
+        document.getElementById('opsCount').textContent    = r.stats.ops     ?? '—';
+        currentFY = r.stats.currentYear || '';
+        document.getElementById('currentFY').textContent  = currentFY;
+      })
+      .withFailureHandler(function(e) { alert('تعذّر تحميل البيانات: ' + e.message); })
+      .getAdminDashboardData();
+  };
+
+  function openModal(id)  { document.getElementById(id).classList.add('open'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+  function startMigration() {
+    document.getElementById('m1FY').textContent = currentFY || '—';
+    openModal('modal1');
+  }
+  function confirmStep2() { closeModal('modal1'); openModal('modal2'); }
+  function executeMigration() {
+    closeModal('modal2');
+    document.getElementById('migLoader').style.display = 'flex';
+    document.querySelectorAll('.btn-silver.red').forEach(b => b.disabled = true);
+
+    google.script.run
+      .withSuccessHandler(function(r) {
+        document.getElementById('migLoader').style.display = 'none';
+        document.querySelectorAll('.btn-silver.red').forEach(b => b.disabled = false);
+        document.getElementById('resultIcon').textContent  = r.success ? '✅' : '❌';
+        document.getElementById('resultTitle').textContent = r.success ? 'اكتمل الترحيل بنجاح' : 'فشل الترحيل';
+        document.getElementById('resultMsg').textContent   = r.message || '';
+        openModal('modalResult');
+        if (r.success) setTimeout(() => location.reload(), 3500);
+      })
+      .withFailureHandler(function(e) {
+        document.getElementById('migLoader').style.display = 'none';
+        document.querySelectorAll('.btn-silver.red').forEach(b => b.disabled = false);
+        document.getElementById('resultIcon').textContent  = '❌';
+        document.getElementById('resultTitle').textContent = 'خطأ تقني';
+        document.getElementById('resultMsg').textContent   = e.message;
+        openModal('modalResult');
+      })
+      .runFiscalYearMigration();
+  }
+
+  function addUser() {
+    const email  = document.getElementById('newEmail').value.trim();
+    const entity = document.getElementById('newEntity').value.trim();
+    const dept   = document.getElementById('newDept').value.trim();
+    const role   = document.getElementById('newRole').value;
+    if (!email || !entity || !dept) { alert('يرجى تعبئة جميع الحقول المطلوبة (*)'); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { alert('البريد الإلكتروني غير صالح'); return; }
+
+    google.script.run
+      .withSuccessHandler(function(r) {
+        if (r.success) {
+          lastPassword = r.password;
+          document.getElementById('passDisplay').textContent = r.password;
+          openModal('modalUser');
+          ['newEmail','newEntity','newDept'].forEach(id => document.getElementById(id).value = '');
+          document.getElementById('newRole').value = '';
+          const el = document.getElementById('usersCount');
+          el.textContent = (parseInt(el.textContent) || 0) + 1;
+        } else {
+          alert('❌ ' + (r.message || 'فشل إنشاء المستخدم'));
+        }
+      })
+      .withFailureHandler(function(e) { alert('❌ خطأ: ' + e.message); })
+      .addNewUser(email, entity, dept, role);
+  }
+
+  function copyPass() {
+    navigator.clipboard.writeText(lastPassword)
+      .then(() => alert('✅ تم نسخ كلمة المرور'))
+      .catch(() => alert('انسخ كلمة المرور يدوياً: ' + lastPassword));
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8" />
+  <title>لوحة تحكم المستوى المركزي</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+  <!-- ✅ دمج التنسيقات الخاصة بالصفحة مع styles.html -->
+  <style>
+    body {
+      font-family: 'Cairo', sans-serif;
+      margin: 0; padding: 0;
+      background: linear-gradient(135deg, #e0f0ff, #f0f8ff);
+      display: flex; flex-direction: column;
+      height: 100vh; justify-content: space-between;
+      overflow-x: hidden;
+      direction: rtl;
+    }
+
+    /* خلفية متحركة */
+    body::before {
+      content: '';
+      position: fixed;
+      top: -50%; left: -50%;
+      width: 200%; height: 200%;
+      background: radial-gradient(circle, rgba(0,123,255,0.2) 0%, transparent 70%);
+      animation: bgMove 30s linear infinite;
+      z-index: 0;
+    }
+    @keyframes bgMove {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* الهيدر */
+    .header-card {
+      position: relative; z-index: 1;
+      background-color: #005792;
+      color: white;
+      padding: 25px 10px;
+      text-align: center;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.3);
+      border-bottom-left-radius: 15px;
+      border-bottom-right-radius: 15px;
+    }
+    .header-card h1 { margin: 0; font-size: 24px; }
+    .header-card h2 { margin: 0; font-size: 18px; color: #d4eaf7; }
+
+    /* الكونتينر */
+    .container {
+      max-width: 980px;
+      margin: 10px auto;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 0 12px rgba(0,0,0,0.15);
+      padding: 20px;
+      z-index: 1;
+    }
+
+    h3 {
+      margin: 0 0 18px 0;
+      text-align: center;
+      font-weight: bold;
+      font-size: 20px;
+    }
+    .entity-info {
+      text-align: center;
+      margin: 12px 0 18px 0;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    /* الجدول */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 14px;
+      font-size: 14px;
+    }
+    th, td {
+      border: 1px solid #e0e6eb;
+      padding: 10px 8px;
+      text-align: center;
+      vertical-align: middle;
+    }
+    th {
+      background-color: #003366;
+      color: white;
+      font-weight: 700;
+    }
+
+    /* الرسائل */
+    .message {
+      text-align: center;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .success { color: green; }
+    .error { color: #c82333; }
+    .small { font-size: 12px; color: #444; }
+
+    /* الأزرار */
+    button.action {
+      background-color: #006699;
+      color: #fff;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 700;
+      margin: 0 4px;
+      transition: background-color 0.3s ease;
+    }
+    button.action:hover { background-color: #00507a; }
+
+    button.reject {
+      background-color: #dc3545;
+    }
+    button.reject:hover { background-color: #b52b3a; }
+
+    /* الفوتر */
+    .footer {
+      position: relative; z-index: 1;
+      background-color: #004066;
+      color: white;
+      padding: 12px 0;
+      text-align: center;
+      font-size: 14px;
+      overflow: hidden;
+    }
+    .marquee {
+      display: inline-block; animation: marquee 15s linear infinite;
+    }
+    .marquee:hover { animation-play-state: paused; }
+    @keyframes marquee {
+      from { transform: translateX(100%); }
+      to { transform: translateX(-100%); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header-card">
+    <h1>الإدارة المركزية للتخطيط والمتابعة</h1>
+    <h2>مصلحة الري</h2>
+  </div>
+
+  <div class="container">
+    <h3>لوحة تحكم المستوى المركزي</h3>
+
+    <div class="entity-info">
+      مرحباً <span id="userName"></span> - الجهة: <span id="userEntity"></span>
+    </div>
+
+    <div id="message" class="message small"></div>
+
+    <table id="pendingTable" aria-live="polite">
+      <thead>
+        <tr>
+          <th>الجهة</th>
+          <th>الإدارة</th>
+          <th>اسم العملية</th>
+          <th>اسم الحقل</th>
+          <th>القيمة القديمة</th>
+          <th>القيمة الجديدة</th>
+          <th>تاريخ آخر تعديل</th>
+          <th>الحالة</th>
+          <th>إجراءات</th>
+          <th>تفاصيل العملية</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- سيتم ملؤه برمجياً -->
+      </tbody>
+    </table>
+
+    <div style="text-align:center; margin-top:10px;">
+      <button onclick="exportToExcel()" class="action">تصدير إلى Excel</button>
+      <button onclick="openCentralReport()" class="action">  عرض تقرير الجهة</button>
+      <button onclick="logout()" class="action">خروج</button>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span class="marquee">مرلجعة التعديلات قيد المراجعة للعمليات التفصيلية </span>
+  </div>
+
+  <!-- نافذة التفاصيل + الخريطة -->
+  <div id="detailsModal" style="
+    display:none; position:fixed; inset:0;
+    background:rgba(0,0,0,0.5); z-index:1000;
+    justify-content:center; align-items:center; padding:10px; overflow:auto;">
+    <div style="
+      background:#fff; border-radius:8px; padding:20px;
+      width:90%; max-width:800px; box-shadow:0 4px 12px rgba(0,0,0,0.2);">
+      <h2 style="margin-top:0; text-align:center;">تفاصيل العملية</h2>
+      <div id="detailsContent" style="margin-top:10px; max-height:300px; overflow-y:auto;"></div>
+      <h3 style="text-align:center; margin-top:15px;">موقع العملية على الخريطة</h3>
+      <div id="map" style="height:200px; width:100%; border:1px solid #ccc; border-radius:8px;"></div>
+      <div style="text-align:center; margin-top:20px;">
+        <button onclick="closeDetails()" style="
+          background:#d9534f; color:#fff; border:none; padding:10px 20px;
+          border-radius:6px; cursor:pointer; font-size:16px;">
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+  <!-- نافذة تقرير الجهة -->
+<div id="centralReportModal" style="
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.5);
+  z-index:2000;
+  justify-content:center;
+  align-items:flex-start; 
+  padding:20px;
+  overflow:auto;
+">
+  <div style="
+    background:#fff;
+    border-radius:10px;
+    padding:20px;
+    width:98vw;
+    max-width:98vw;
+    box-shadow:0 4px 12px rgba(0,0,0,0.3);
+    overflow:visible;
+  ">
+    <!-- رأس التقرير -->
+    <div id="centralReportHeader"></div>
+
+    <!-- محتوى التقرير مع تمرير أفقي -->
+    <div id="centralReportWrapper" style="overflow-x:auto;">
+      <div id="centralReportContent"></div>
+    </div>
+
+    <!-- أزرار التقرير -->
+    <div style="text-align:center; margin-top:15px;">
+      <button onclick="printCentralReport()" class="action">🖨 طباعة التقرير</button>
+      <button onclick="exportCentralReportToExcel()" class="action">📊 تصدير إلى Excel</button>
+      <button onclick="closeCentralReport()" class="action reject">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+
+
+<script>
+  // حقن آمن للمتغيرات من القالب
+  const email = <?!= JSON.stringify(email || "") ?>;
+  const userName = <?!= JSON.stringify(userName || "") ?>;
+  const userEntity = <?!= JSON.stringify(userEntity || "") ?>;
+  const pendingUpdates = <?!= JSON.stringify(pendingUpdates || []) ?>;
+
+  document.getElementById("userName").textContent = userName || "";
+  document.getElementById("userEntity").textContent = userEntity || "";
+
+  function formatMaybeDate(val) {
+    if (!val) return "";
+    try {
+      const d = new Date(val);
+      if (!isNaN(d)) return d.toLocaleString();
+    } catch(e) {}
+    return String(val);
+  }
+
+  function formatDateShort(val) {
+  if (!val) return "";
+  const d = new Date(val);
+  if (isNaN(d)) return val;
+
+  const day = String(d.getDate()).padStart(2, "0");
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  const year = d.getFullYear();
+
+  return `${day}/${month}/${year}`;
+}
+
+  function loadPending() {
+    const messageDiv = document.getElementById("message");
+    const tbody = document.querySelector("#pendingTable tbody");
+    tbody.innerHTML = "";
+
+    if (!pendingUpdates || pendingUpdates.length === 0) {
+      messageDiv.textContent = "لا توجد تعديلات قيد المراجعة حاليا.";
+      messageDiv.className = "message";
+      return;
+    }
+
+    messageDiv.textContent = "";
+    messageDiv.className = "message";
+
+    pendingUpdates.forEach(row => {
+      const tr = document.createElement("tr");
+      const dateStr = formatMaybeDate(row.date);
+
+      tr.innerHTML = `
+        <td>${row.entity || ""}</td>
+        <td>${row.department || ""}</td>
+        <td>${row.operationName || ""}</td>
+        <td>${row.fieldName || ""}</td>
+        <td>${row.oldValue || ""}</td>
+        <td>${row.newValue || ""}</td>
+        <td>${dateStr}</td>
+        <td>${row.status || ""}</td>
+        <td>
+          <button class="action" onclick="processReview(${row.rowNumber}, true)">قبول</button>
+          <button class="action reject" onclick="processReview(${row.rowNumber}, false)">رفض</button>
+        </td>
+        <td>
+          <button class="action" onclick="showDetails(${row.rowNumber})">عرض التفاصيل</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }  
+
+  function showDetails(rowNumber) {
+    google.script.run.withSuccessHandler(function(details) {
+      if (!details) {
+        alert("لم يتم العثور على تفاصيل العملية.");
+        return;
+      }
+
+      // ✅ بناء قائمة الأعمدة ديناميكياً بناءً على السنة المالية الحالية
+      // السنة المالية تُحسب في المتصفح (تبدأ 1/7 وتنتهي 30/6)
+      const now = new Date();
+      const m   = now.getMonth() + 1; // 1-12
+      const y   = now.getFullYear();
+      const fyStart = (m >= 7) ? y : y - 1;   // سنة بداية العام المالي
+      const fyEnd   = fyStart + 1;
+
+      const headersOrder = [
+        "الجهة","الادارة","اسم المشروع","العملية الفرعية"," اسم العملية التفصيلية",
+        "المحافظه","الشركة المنفذة","تاريخ البدء المقرر","تاريخ النهو المقرر","تاريخ النهو المعدل",
+        "القيمة التعاقدية الحالية","القيمة التعاقدية المعدلة",
+        `ما تم صرفه من بدء العمل حتي ${fyStart}/6/30`,       // ✅ ديناميكي
+        `ما تم تنفيذه من بدء العمل حتي ${fyStart}/6/30`,     // ✅ ديناميكي
+        `المتوقع صرفه للعام المالى ${fyEnd}/${fyStart}`,      // ✅ ديناميكي
+        `التمويل من ${fyStart}/7/1 حتي تاريخه`,               // ✅ ديناميكي
+        `المنصرف من ${fyStart}/7/1 حتي تاريخه`,              // ✅ ديناميكي
+        `المنفذ من ${fyStart}/7/1 حتي تاريخه`,               // ✅ ديناميكي
+        "المعتمد","الملاحظات",
+      ];
+
+      let content = "<table style='width:100%; border-collapse:collapse;'>";
+      headersOrder.forEach(header => {
+        if (header in details) {
+          content += `
+            <tr>
+              <td style="border:1px solid #ddd; padding:8px; font-weight:bold; background:#cce5ff; text-align:center;">
+                ${header}
+              </td>
+              <td style="border:1px solid #ddd; padding:8px; text-align:right;">
+                ${details[header] || ""}
+              </td>
+            </tr>`;
+        }
+      });
+      content += "</table>";
+
+      document.getElementById("detailsContent").innerHTML = content;
+      document.getElementById("detailsModal").style.display = "flex";
+
+      const lat = parseFloat(details.Latitude);
+      const lng = parseFloat(details.Longitude);
+      if (!isNaN(lat) && !isNaN(lng)) {
+        if (window.currentMap) { window.currentMap.remove(); window.currentMap = null; }
+        window.currentMap = L.map("map").setView([lat, lng], 13);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          maxZoom: 19, attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(window.currentMap);
+        L.marker([lat, lng]).addTo(window.currentMap).bindPopup("موقع العملية").openPopup();
+        setTimeout(() => { window.currentMap.invalidateSize(); }, 300);
+      } else {
+        document.getElementById("map").innerHTML = "<p style='color:red;text-align:center'>⚠️ الإحداثيات غير متوفرة</p>";
+      }
+    }).getOperationDetails(rowNumber);
+  }
+
+  function closeDetails() {
+    document.getElementById("detailsModal").style.display = "none";
+    document.getElementById("detailsContent").innerHTML = "";
+    document.getElementById("map").innerHTML = "";
+    if (window.currentMap) {
+      window.currentMap.remove();
+      window.currentMap = null;
+    }
+  }
+
+  function processReview(rowNumber, accept) {
+    if (!rowNumber) {
+      alert("رقم السجل غير صالح");
+      return;
+    }
+    const confirmMsg = accept ? "هل تريد قبول هذا التعديل؟" : "هل تريد رفض هذا التعديل؟";
+    if (!confirm(confirmMsg)) return;
+
+    google.script.run.withSuccessHandler(function(res) {
+      const messageDiv = document.getElementById("message");
+      if (res && res.success) {
+        messageDiv.textContent = res.message || "تمت العملية.";
+        messageDiv.className = "message success";
+        setTimeout(loadPending, 600);
+      } else {
+        messageDiv.textContent = (res && res.message) ? res.message : "حدث خطأ.";
+        messageDiv.className = "message error";
+      }
+    }).reviewUpdate(rowNumber, accept);
+  }
+
+  function logout() {
+    google.script.run.withSuccessHandler(function(url) {
+      window.open(url + "?page=exit", "_top");
+    }).getScriptUrl();
+  }
+
+  function exportToExcel() {
+    if (!pendingUpdates || pendingUpdates.length === 0) {
+      alert("لا توجد بيانات للتصدير.");
+      return;
+    }
+
+    const headers = ["الجهة","الإدارة","اسم العملية","اسم الحقل","القيمة القديمة","القيمة الجديدة","تاريخ آخر تعديل","الحالة"];
+    const rows = pendingUpdates.map(r => [
+      r.entity || "", r.department || "", r.operationName || "", r.fieldName || "",
+      r.oldValue || "", r.newValue || "", formatMaybeDate(r.date), r.status || ""
+    ]);
+
+    const csvContent = "\uFEFF" + [headers, ...rows]
+      .map(e => e.map(v => `"${v}"`).join(","))
+      .join("\n");
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    const timestamp = new Date().toISOString().slice(0,19).replace(/[:T]/g,"_");
+    link.setAttribute("href", url);
+    link.setAttribute("download", `${userEntity || "data"}_${timestamp}.csv`);
+    link.style.display = "none";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }
+  function openCentralReport() {
+  const month = new Date().toLocaleString("ar-EG", { month: "long", year: "numeric" });
+
+  // عرض الرأس
+  document.getElementById("centralReportHeader").innerHTML = `
+    <div style="
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      font-weight:bold;
+      margin-bottom:12px;
+      font-size:16px;">
+      <div>وزارة الموارد المائية والري</div>
+      <div>تقرير شهر ${month}</div>
+      <div>الجهة: ${userEntity || ""}</div>
+    </div>
+  `;
+
+  // استدعاء الخلفية لملء محتوى التقرير
+  google.script.run.withSuccessHandler(function(html) {
+    document.getElementById("centralReportContent").innerHTML = html;
+    document.getElementById("centralReportModal").style.display = "flex";
+  }).getCentralEntityReport(userEntity);
+}
+
+
+function closeCentralReport() {
+  document.getElementById("centralReportModal").style.display = "none";
+  document.getElementById("centralReportContent").innerHTML = "";
+}
+
+function printCentralReport() {
+  const content = document.getElementById("centralReportContent").innerHTML;
+  const header = document.getElementById("centralReportHeader").innerHTML;
+
+  const printWindow = window.open("", "", "width=1900,height=1000");
+
+  printWindow.document.write(`
+    <html lang="ar" dir="rtl">
+    <head>
+      <meta charset="UTF-8">
+      <title>طباعة تقرير الجهة</title>
+      <style>
+        @page {
+          size: A4 landscape;
+          margin: 4mm;
+        }
+
+        body {
+          font-family: Arial, sans-serif;
+          zoom: 0.48; /* 🔑 يضمن ظهور كل الأعمدة */
+        }
+
+        table {
+          border-collapse: collapse;
+          width: max-content; /* يمنع ضغط الأعمدة */
+        }
+
+        thead {
+          display: table-header-group; /* تكرار العناوين بكل صفحة */
+        }
+
+        th, td {
+          border: 1px solid #000;
+          padding: 3px;
+          font-size: 7px;
+          white-space: nowrap; /* منع كسر العمود */
+          text-align: center;
+        }
+
+        th {
+          background: #eee;
+          font-weight: bold;
+        }
+      </style>
+    </head>
+    <body>
+      ${header}
+      ${content}
+    </body>
+    </html>
+  `);
+
+  printWindow.document.close();
+  printWindow.focus();
+  printWindow.print();
+  printWindow.close();
+}
+
+
+function exportCentralReportToExcel() {
+  const table = document.querySelector("#centralReportContent table");
+  if (!table) { alert("لا يوجد تقرير للتصدير"); return; }
+  const html = table.outerHTML.replace(/ /g, "%20");
+  const filename = "تقرير_" + (document.getElementById("reportEntity").textContent||"جهة") + "_" +
+                   document.getElementById("reportMonth").textContent.replace(/\s+/g,"_") + ".xls";
+  const dataType = "application/vnd.ms-excel";
+  const link = document.createElement("a");
+  link.href = "data:" + dataType + ",\uFEFF" + html;
+  link.download = filename;
+  link.click();
+}
+  window.onload = loadPending;
+</script>
+
+</body>
+</html>

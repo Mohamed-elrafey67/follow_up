@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html dir="rtl">
+<head>
+  <base target="_top">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+  
+  <style>
+    body {
+      font-family: 'Cairo', sans-serif;
+      margin: 0; padding: 0;
+      background: linear-gradient(135deg, #e0f0ff, #f0f8ff);
+      display: flex; flex-direction: column;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* الخلفية المتحركة */
+    body::before {
+      content: '';
+      position: fixed;
+      top: -50%; left: -50%;
+      width: 200%; height: 200%;
+      background: radial-gradient(circle, rgba(0,123,255,0.1) 0%, transparent 70%);
+      animation: bgMove 30s linear infinite;
+      z-index: -1;
+    }
+    @keyframes bgMove {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .header-card {
+      position: relative; z-index: 1;
+      background-color: #005792;
+      color: white;
+      padding: 20px 10px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      border-bottom-left-radius: 15px;
+      border-bottom-right-radius: 15px;
+    }
+
+    /* حاوية الإحصائيات - استغلال نمط الكارت الفضي */
+    .stats-container {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 15px;
+      padding: 20px;
+      z-index: 1;
+    }
+
+    .stat-box {
+      width: 220px;
+      padding: 15px;
+      border-radius: 12px;
+      background: repeating-linear-gradient(90deg, #cfcfcf 0px, #e4e4e4 2px, #cfcfcf 4px);
+      box-shadow: inset 1px 1px 3px rgba(0,0,0,0.3), 4px 4px 10px rgba(0,0,0,0.2);
+      text-align: center;
+    }
+
+    .stat-box h3 { margin: 0; font-size: 14px; color: #444; }
+    .stat-box p { margin: 5px 0 0; font-size: 18px; font-weight: bold; color: #005792; }
+
+    /* منطقة الجدول */
+    .table-section {
+      padding: 0 20px 40px 20px;
+      z-index: 1;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+
+    th {
+      background-color: #005792;
+      color: white;
+      padding: 12px 8px;
+      font-size: 13px;
+      position: sticky; top: 0;
+    }
+
+    td {
+      padding: 10px 8px;
+      border-bottom: 1px solid #eee;
+      font-size: 12px;
+      text-align: center;
+    }
+
+    tr:hover { background-color: #f9f9f9; }
+
+    /* زر التصدير بنمط btn-silver */
+    .btn-container { text-align: center; padding: 10px; }
+    .btn-silver {
+      display: inline-block;
+      width: 200px;
+      padding: 12px;
+      font-size: 16px;
+      font-weight: bold;
+      color: #222;
+      cursor: pointer;
+      border: 0;
+      background: linear-gradient(180deg,#fefefe,#d9d9d9);
+      box-shadow: 0 2px 4px rgba(0,0,0,.3);
+      border-radius: 8px;
+      text-decoration: none;
+    }
+    .btn-silver:active { transform: translateY(2px); box-shadow: none; }
+
+    .footer {
+      background-color: #004066;
+      color: white;
+      padding: 10px 0;
+      text-align: center;
+      margin-top: auto;
+    }
+    /* الفوتر */
+  .footer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    z-index: 10;
+    background-color: #004066;
+    color: #d4eaf7;
+    padding: 8px 0;
+    box-shadow: 0 -2px 10px rgba(0,0,0,0.2);
+    overflow: hidden; /* ضروري لعمل شريط الأخبار */
+    white-space: nowrap;
+  }
+
+  /* شريط الأخبار المتحرك */
+  .marquee-content {
+    display: inline-block;
+    padding-right: 100%; /* بداية الحركة من خارج الشاشة */
+    animation: marquee-animation 20s linear infinite;
+    font-size: 15px;
+    font-weight: bold;
+    letter-spacing: 1px;
+  }
+
+  /* توقف الحركة عند مرور الماوس */
+  .footer:hover .marquee-content {
+    animation-play-state: paused;
+  }
+
+  @keyframes marquee-animation {
+    0% { transform: translateX(100%); }
+    100% { transform: translateX(-100%); }
+  }
+  </style>
+</head>
+<body>
+
+  <div class="header-card">
+    <h1>لوحة مراقبة القطاع</h1>
+    <h2><?= sectorName ?></h2>
+  </div>
+
+  <div class="stats-container">
+    <div class="stat-box"><h3>عدد العمليات</h3><p id="totalOperations">0</p></div>
+    <div class="stat-box"><h3>إجمالي التعاقد</h3><p id="totalContract">0</p></div>
+    <div class="stat-box"><h3>إجمالي المنصرف</h3><p id="totalSpent">0</p></div>
+    <div class="stat-box"><h3>إجمالي المنفذ</h3><p id="totalExecuted">0</p></div>
+  </div>
+
+  <div class="btn-container">
+    <button class="btn-silver" onclick="exportExcel()">تصدير التقارير (Excel)</button>
+  </div>
+  <div class="search-section" style="text-align: center; padding: 15px;">
+  <input type="text" id="searchInput" onkeyup="filterTable()" placeholder="🔍 ابحث باسم العملية، الشركة، أو أي خلية..." 
+         style="width: 80%; max-width: 600px; padding: 12px 20px; border-radius: 25px; border: 1px solid #ccc; font-family: 'Cairo'; box-shadow: inset 2px 2px 5px rgba(0,0,0,0.1);">
+  </div>
+  <div class="table-section" id="tableContainer">
+    <p style="text-align:center;">جاري تحميل البيانات...</p>
+  </div>
+
+  <div class="footer">
+    <div class="marquee">نظام المتابعة المركزي - جميع البيانات تخضع للتحديث الدوري</div>
+  </div>
+
+  <script>
+    const sectorName = "<?= sectorName ?>";
+
+    google.script.run.withSuccessHandler(function(response) {
+      if (response.error) {
+        document.getElementById("tableContainer").innerHTML = "خطأ: " + response.error;
+        return;
+      }
+
+      // تحديث الأرقام
+      document.getElementById("totalOperations").innerText = response.stats.totalOperations;
+      document.getElementById("totalContract").innerText = response.stats.totalContract.toLocaleString();
+      document.getElementById("totalSpent").innerText = response.stats.totalSpent.toLocaleString();
+      document.getElementById("totalExecuted").innerText = response.stats.totalExecuted.toLocaleString();
+
+      // بناء الجدول
+      let html = "<table><thead><tr>";
+      response.table.headers.forEach(h => html += "<th>" + h + "</th>");
+      html += "</tr></thead><tbody>";
+
+      response.table.rows.forEach(row => {
+        html += "<tr>";
+        row.forEach(cell => html += "<td>" + cell + "</td>");
+        html += "</tr>";
+      });
+      html += "</tbody></table>";
+
+      document.getElementById("tableContainer").innerHTML = html;
+    }).getSectorFullPackage(sectorName);
+
+    function exportExcel() {
+      // نفس دالة التصدير السابقة
+      google.script.run.withSuccessHandler(function(response) {
+        if (!response || !response.table) return;
+        let csvContent = "\uFEFF" + response.table.headers.join(",") + "\n";
+        response.table.rows.forEach(r => {
+          csvContent += r.map(cell => '"' + String(cell).replace(/"/g, '""') + '"').join(",") + "\n";
+        });
+        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = "تقرير_" + sectorName + ".csv";
+        link.click();
+      }).getSectorFullPackage(sectorName);
+    }
+  function filterTable() {
+  // الحصول على النص المكتوب وتحويله لصيغة موحدة
+  const input = document.getElementById("searchInput");
+  const filter = input.value.toLowerCase();
+  const table = document.querySelector("table");
+  const tr = table.getElementsByTagName("tr");
+
+  // المرور على كل صفوف الجدول (باستثناء الرأس)
+  for (let i = 1; i < tr.length; i++) {
+    let rowVisible = false;
+    const td = tr[i].getElementsByTagName("td");
+    
+    // البحث في كل خلية داخل الصف
+    for (let j = 0; j < td.length; j++) {
+      if (td[j]) {
+        const txtValue = td[j].textContent || td[j].innerText;
+        if (txtValue.toLowerCase().indexOf(filter) > -1) {
+          rowVisible = true;
+          break; // إذا وجدنا الكلمة في أي خلية، نظهر الصف فوراً
+        }
+      }
+    }
+    
+    // إخفاء أو إظهار الصف بناءً على النتيجة
+    tr[i].style.display = rowVisible ? "" : "none";
+  }
+}
+  </script>
+  <div class="footer">
+    <div class="marquee-content">
+      نظام المتابعة المركزي - جميع البيانات تخضع للتحديث الدوري -  تصميم م/ محمد الرافعي
+    </div>
+  </div>
+</body>
+</html>

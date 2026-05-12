@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>قائمة الاختيارات</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  body {
+    font-family: 'Cairo', sans-serif;
+    margin: 0; padding: 0;
+    background: linear-gradient(135deg, #e0f0ff, #f0f8ff);
+    display: flex; flex-direction: column;
+    height: 100vh; justify-content: space-between;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    top: -50%; left: -50%;
+    width: 200%; height: 200%;
+    background: radial-gradient(circle, rgba(0,123,255,0.2) 0%, transparent 70%);
+    animation: bgMove 30s linear infinite;
+    z-index: 0;
+  }
+
+  @keyframes bgMove {
+    0% { transform: rotate(0deg) translateX(0); }
+    100% { transform: rotate(360deg) translateX(0); }
+  }
+
+  .header-card {
+    position: relative; z-index: 1;
+    background-color: #005792;
+    color: white;
+    padding: 20px 10px;
+    text-align: center;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.3);
+    border-bottom-left-radius: 15px;
+    border-bottom-right-radius: 15px;
+  }
+  .header-card h1 { margin: 0; font-size: 22px; }
+  .header-card h2 { margin: 0; font-size: 16px; color: #d4eaf7; }
+
+  .content {
+    flex-grow: 1;
+    display: flex; align-items: center; justify-content: center;
+    z-index: 1; position: relative;
+    padding: 20px;
+  }
+
+  /* الكارت */
+  .card {
+    width: 340px;
+    border-radius: 16px;
+    position: relative;
+    background:
+      repeating-linear-gradient(
+        90deg,
+        #cfcfcf 0px,
+        #e4e4e4 2px,
+        #cfcfcf 4px
+      );
+    background-size: 6px 100%;
+    box-shadow:
+      inset 2px 2px 5px rgba(0,0,0,0.4),
+      inset -2px -2px 6px rgba(255,255,255,0.7),
+      6px 6px 14px rgba(0,0,0,0.3);
+    overflow: hidden;
+  }
+
+  /* شريط علوي للكارت */
+  .card-header {
+    background: linear-gradient(180deg, #e8e8e8, #cfcfcf);
+    padding: 18px;
+    text-align: center;
+    font-size: 22px;
+    font-weight: 700;
+    color: #222;
+    box-shadow: inset 0 -1px 2px rgba(0,0,0,0.25);
+    text-shadow: 1px 1px 2px rgba(255,255,255,0.6);
+  }
+
+  .btn-group-vertical {
+    display:flex;
+    flex-direction:column;
+    border-radius:0 0 12px 12px;
+    overflow:hidden;
+  }
+
+  .btn-silver {
+    position:relative;
+    padding:20px;
+    font-size:20px;
+    font-weight:700;
+    text-align:center;
+    color:#222;
+    cursor:pointer;
+    border:0;
+    width:100%;
+    background:linear-gradient(180deg,#fefefe,#d9d9d9);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.9),
+      0 2px 4px rgba(0,0,0,.3);
+    transition:.15s;
+  }
+
+  .btn-silver + .btn-silver::before {
+    content:"";
+    position:absolute;
+    left:8%; right:8%; top:0; height:2px;
+    background:linear-gradient(
+      to bottom,
+      rgba(0,0,0,0.35) 0%,
+      rgba(255,255,255,0.8) 100%
+    );
+  }
+
+  .btn-silver:hover {
+    background:linear-gradient(180deg,#fff,#e0e0e0);
+  }
+
+  .btn-silver:active {
+    background:linear-gradient(180deg,#d0d0d0,#b8b8b8);
+    box-shadow:
+      inset 2px 2px 6px rgba(0,0,0,.4),
+      inset -2px -2px 6px rgba(255,255,255,.6);
+  }
+
+  .btn-silver span {
+    margin-left: 8px;
+  }
+
+  .footer {
+    position: relative; z-index: 1;
+    background-color: #004066;
+    color: white;
+    padding: 12px 0;
+    text-align: center; font-size: 14px;
+    overflow: hidden;
+  }
+  .marquee {
+    display: inline-block; animation: marquee 15s linear infinite;
+  }
+  .marquee:hover { animation-play-state: paused; }
+
+  @keyframes marquee {
+    from { transform: translateX(100%); }
+    to { transform: translateX(-100%); }
+  }
+</style>
+</head>
+<body>
+
+<div class="header-card">
+  <h1>الإدارة المركزية للتخطيط والمتابعة</h1>
+  <h2>مصلحة الري</h2>
+</div>
+
+<div class="content">
+  <div class="card">
+    <div class="card-header">قائمة الاختيارات</div>
+    <div class="btn-group-vertical">
+      <button class="btn-silver" onclick="goToEdit()">✏️ <span>واجهة التعديل</span></button>
+      <button class="btn-silver" onclick="goToReports()">📊 <span>التقارير</span></button>
+      <button class="btn-silver" onclick="logout()">🚪 <span>خروج</span></button>
+    </div>
+  </div>
+</div>
+
+<div class="footer">
+  <span class="marquee">تصميم وتنفيذ م/ محمد الرافعي المكباتي</span>
+</div>
+
+<script>
+  function goToEdit() {
+    google.script.run.withSuccessHandler(function(url) {
+      window.open(url + '?page=edit', '_top');
+    }).getScriptUrl();
+  }
+
+  function goToReports() {
+    google.script.run.withSuccessHandler(function(url) {
+      window.open(url + '?page=reports', '_top');
+    }).getScriptUrl();
+  }
+
+  function logout() {
+    google.script.run.withSuccessHandler(function(url) {
+      window.open(url + '?page=exit', '_top');
+    }).getScriptUrl();
+  }
+</script>
+
+</body>
+</html>
